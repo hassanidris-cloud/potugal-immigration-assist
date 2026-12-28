@@ -5,7 +5,7 @@ import EditPageFloatingButton from '../components/EditPageFloatingButton'
 import SiteNav from '../components/SiteNav'
 import { getSiteCopy } from '../lib/getSiteCopy'
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || ''
+const BASE_URL = 'https://www.winit.biz'
 const d7 = getSiteCopy().visa_d7
 
 // D7 page: each section has its own image (retirement, passive income, Portugal lifestyle)

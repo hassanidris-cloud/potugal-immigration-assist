@@ -13,4 +13,4 @@ Disallow: /onboarding
 Disallow: /settings
 Disallow: /debug
 
-Sitemap: /sitemap.xml
+Sitemap: https://www.winit.biz/sitemap.xml

@@ -4,7 +4,7 @@ import Head from 'next/head'
 import SiteNav from '../components/SiteNav'
 import { getSiteCopy } from '../lib/getSiteCopy'
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || ''
+const BASE_URL = 'https://www.winit.biz'
 const copy = getSiteCopy()
 const wp = copy.why_portugal
 

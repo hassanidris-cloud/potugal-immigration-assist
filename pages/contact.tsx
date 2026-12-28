@@ -4,7 +4,7 @@ import { useState } from 'react'
 import SiteNav from '../components/SiteNav'
 import { getSiteCopy } from '../lib/getSiteCopy'
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || ''
+const BASE_URL = 'https://www.winit.biz'
 const CONTACT_BG = 'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=1920&q=80'
 const CONTACT_EMAIL = 'idris@winit.biz'
 const CONTACT_WHATSAPP = '351924169322' /* Portugal + 924 169 322 for wa.me link */
@@ -33,7 +33,7 @@ export default function Contact() {
         }),
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) {
+      if (!res.ok || data.success !== true) {
         setError(data.error || 'Something went wrong. Please try again.')
         return
       }
@@ -143,7 +143,14 @@ export default function Contact() {
                     </div>
                   ) : (
                     <>
-                      {error && <div className="contact-error-card">{error}</div>}
+                      {error && (
+                        <div className="contact-error-card" role="alert">
+                          {error}{' '}
+                          <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('WINIT inquiry')}&body=${encodeURIComponent(
+                            `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\n\n${formData.message}`
+                          )}`}>Open your message as an email draft</a>
+                        </div>
+                      )}
                       <form onSubmit={handleSubmit} className="contact-form">
                         <label className="contact-field">
                           <span className="contact-field-label">{contactCopy.label_name}</span>
