@@ -5,7 +5,7 @@ import EditPageFloatingButton from '../components/EditPageFloatingButton'
 import SiteNav from '../components/SiteNav'
 import { getSiteCopy } from '../lib/getSiteCopy'
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || ''
+const BASE_URL = 'https://www.winit.biz'
 const d8 = getSiteCopy().visa_d8
 
 // D8 page: each section has its own image (remote work, digital nomad, laptop, tech)

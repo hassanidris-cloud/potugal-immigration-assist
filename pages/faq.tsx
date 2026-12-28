@@ -4,7 +4,7 @@ import { useState } from 'react'
 import SiteNav from '../components/SiteNav'
 import { getSiteCopy } from '../lib/getSiteCopy'
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || ''
+const BASE_URL = 'https://www.winit.biz'
 const FAQ_BG_IMAGE = 'https://images.unsplash.com/photo-1543783207-ec64e4d95325?w=1920&q=80'
 const copy = getSiteCopy()
 const faqCopy = copy.faq

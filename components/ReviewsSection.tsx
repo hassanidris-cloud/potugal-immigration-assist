@@ -14,24 +14,32 @@ export default function ReviewsSection() {
   const [reviews, setReviews] = useState<Review[]>([])
   const [user, setUser] = useState<{ id: string } | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [reload, setReload] = useState(0)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [content, setContent] = useState('')
   const [rating, setRating] = useState<number | ''>('')
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user: u } }) => setUser(u ?? null))
+    supabase.auth.getUser().then(({ data: { user: u } }) => setUser(u ?? null)).catch(() => setUser(null))
   }, [])
 
   useEffect(() => {
+    let active = true
+    setLoading(true)
+    setLoadError(false)
     fetch('/api/reviews')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.reviews) setReviews(data.reviews)
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Review request failed')
+        const data = await res.json()
+        if (!Array.isArray(data.reviews)) throw new Error('Invalid review response')
+        if (active) setReviews(data.reviews)
       })
-      .catch(() => setReviews([]))
-      .finally(() => setLoading(false))
-  }, [])
+      .catch(() => { if (active) setLoadError(true) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [reload])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -53,7 +61,7 @@ export default function ReviewsSection() {
         }),
       })
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) {
+      if (!res.ok || !data.review?.id) {
         setError(data.error || 'Failed to submit review')
         return
       }
@@ -90,6 +98,14 @@ export default function ReviewsSection() {
 
       {loading ? (
         <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '0.95rem' }}>Loading reviews...</p>
+      ) : loadError ? (
+        <p role="status" style={{ color: 'rgba(255,255,255,0.8)', marginBottom: '2rem' }}>
+          Reviews are temporarily unavailable.{' '}
+          <button type="button" onClick={() => setReload((n) => n + 1)}
+            style={{ background: 'transparent', border: 0, color: '#93c5fd', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>
+            Try again
+          </button>
+        </p>
       ) : reviews.length > 0 ? (
         <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 2rem 0' }}>
           {reviews.slice(0, 5).map((r) => (
@@ -159,6 +175,7 @@ export default function ReviewsSection() {
                 onChange={(e) => setContent(e.target.value)}
                 required
                 minLength={10}
+                maxLength={5000}
                 rows={3}
                 placeholder="Share your experience with WINIT..."
                 style={{

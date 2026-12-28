@@ -3,7 +3,7 @@ import Head from 'next/head'
 import SiteNav from '../components/SiteNav'
 import { getSiteCopy } from '../lib/getSiteCopy'
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || ''
+const BASE_URL = 'https://www.winit.biz'
 const HOW_WE_WORK_BG = 'https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=1920&q=80'
 
 const copy = getSiteCopy()

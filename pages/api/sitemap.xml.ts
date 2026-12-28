@@ -1,6 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 
-const BASE = process.env.NEXT_PUBLIC_BASE_URL || process.env.BASE_URL || 'https://winit.com'
+const BASE = 'https://www.winit.biz'
 
 const PUBLIC_PATHS = [
   '',
@@ -10,8 +10,9 @@ const PUBLIC_PATHS = [
   '/visa-d7',
   '/visa-d8',
   '/contact',
-  '/auth/login',
-  '/auth/signup',
+  '/faq',
+  '/how-we-work',
+  '/image-credits',
   '/privacy',
   '/terms',
   '/cookies',

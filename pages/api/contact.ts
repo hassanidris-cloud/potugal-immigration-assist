@@ -13,6 +13,9 @@ export default async function handler(
   }
 
   const { name, email, phone, message } = req.body || {}
+  const unavailable = () => res.status(503).json({
+    error: 'The contact form is temporarily unavailable. Please email us directly at idris@winit.biz.',
+  })
 
   if (!name || typeof name !== 'string' || !name.trim()) {
     return res.status(400).json({ error: 'Name is required' })
@@ -20,24 +23,26 @@ export default async function handler(
   if (!email || typeof email !== 'string' || !email.trim()) {
     return res.status(400).json({ error: 'Email is required' })
   }
-  if (!message || typeof message !== 'string' || !message.trim()) {
-    return res.status(400).json({ error: 'Message is required' })
+  if (name.trim().length > 200 || email.trim().length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) || /[\r\n]/.test(name)) {
+    return res.status(400).json({ error: 'Please enter a valid name and email address' })
+  }
+  if (phone != null && (typeof phone !== 'string' || phone.length > 100)) {
+    return res.status(400).json({ error: 'Please enter a valid phone number' })
+  }
+  if (!message || typeof message !== 'string' || !message.trim() || message.length > 10000) {
+    return res.status(400).json({ error: 'Message is required and must be no more than 10000 characters' })
   }
 
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) {
-    console.error('Contact form: RESEND_API_KEY is not set. Add it in Vercel → Project → Settings → Environment Variables.')
-    return res.status(500).json({
-      error: 'Sorry, the contact form is temporarily unavailable. Please email us directly at idris@winit.biz.',
-    })
+    console.error('Contact form: RESEND_API_KEY is not set')
+    return unavailable()
   }
 
   const toEmail = (process.env.CONTACT_TO_EMAIL || DEFAULT_CONTACT_EMAIL).trim()
   if (!toEmail) {
     console.error('Contact form: CONTACT_TO_EMAIL is empty')
-    return res.status(500).json({
-      error: 'Sorry, the contact form is temporarily unavailable. Please email us directly.',
-    })
+    return unavailable()
   }
 
   const from = process.env.RESEND_FROM_EMAIL || 'WINIT Contact <onboarding@resend.dev>'
@@ -68,16 +73,14 @@ export default async function handler(
     })
 
     const data = await response.json().catch(() => ({}))
-    if (!response.ok) {
-      console.error('Resend API error', response.status, data)
-      return res.status(500).json({
-        error: data.message || 'Failed to send email. Please try again or email us directly.',
-      })
+    if (!response.ok || typeof data.id !== 'string' || !data.id) {
+      console.error('Contact form: provider rejected or did not confirm request', response.status)
+      return unavailable()
     }
     return res.status(200).json({ success: true })
-  } catch (err) {
-    console.error('Contact send error', err)
-    return res.status(500).json({ error: 'Failed to send message. Please try again later.' })
+  } catch {
+    console.error('Contact form: provider unavailable')
+    return unavailable()
   }
 }
 
